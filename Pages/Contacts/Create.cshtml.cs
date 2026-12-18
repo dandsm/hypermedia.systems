@@ -1,19 +1,19 @@
 using hypermedia.systems.Data;
 using hypermedia.systems.Models;
+using hypermedia.systems.RazorPages;
 using hypermedia.systems.Results;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace hypermedia.systems.Pages.Contacts;
 
-public class CreateModel : PageModel
+public class CreateModel : HxPageModel
 {
     [BindProperty]
     public ContactCreateViewModel Contact { get; set; } = default!;
 
     public IActionResult OnGet()
     {
-        return Page();
+        return PageOrPartial();
     }
 
     public IActionResult OnPost()
@@ -21,7 +21,7 @@ public class CreateModel : PageModel
         if (!ModelState.IsValid)
         {
             Response.StatusCode = StatusCodes.Status422UnprocessableEntity;
-            return Page();
+            return PageOrPartial();
         }
 
         var contact = new Contact
@@ -48,11 +48,12 @@ public class CreateModel : PageModel
                     Response.StatusCode = StatusCodes.Status500InternalServerError;
                     break;
             }
-            return Page();
+            
+            return PageOrPartial();
         }
 
         TempData["FlashMessages"] = new[] { "Contact created successfully." };
 
-        return RedirectToPage("/Contacts/Index");
+        return SeeOther("/Contacts/Edit", new { id = contact.Id });
     }
 }

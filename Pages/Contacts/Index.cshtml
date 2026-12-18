@@ -2,55 +2,5 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Home page";
+    await Html.RenderPartialAsync("_Index.cshtml", Model);
 }
-<form>
-    <fieldset>
-        <legend>Contact Search</legend>
-        <p>
-            <label for="search">Search Term</label>
-            <input type="text" asp-for="SearchString" />
-        </p>
-        <p>
-            <input type="submit" value="Search" />
-        </p>
-    </fieldset>
-</form>
-
-@if (Model.ErrorMessage is not null)
-{
-    <p role="alert">@Model.ErrorMessage</p>
-}
-else if (Model.Contacts.Count == 0)
-{
-    <p>No contacts found.</p>
-}
-else
-{
-    <table>
-        <thead>
-            <tr>
-                <th>First Name</th>
-                <th>Last Name</th>
-                <th>Phone</th>
-                <th>Email</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var contact in Model.Contacts)
-            {
-                <tr>
-                    <td>@contact.FirstName</td>
-                    <td>@contact.LastName</td>
-                    <td>@contact.Phone</td>
-                    <td>@contact.Email</td>
-                    <td><a asp-page="./Edit" asp-route-id="@contact.Id">Edit</a> | <a asp-page="./Details" asp-route-id="@contact.Id">Details</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
-
-<p>
-    <a asp-page="./Create">Add Contact</a>
-</p>

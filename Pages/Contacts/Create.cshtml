@@ -2,40 +2,6 @@
 @model CreateModel
 @{
     ViewData["Title"] = "Create Contact";
+    await Html.RenderPartialAsync("_Create.cshtml", Model);
 }
-
-<div asp-validation-summary="ModelOnly" class="error"></div>
-
-<form method="post">
-    <fieldset>
-        <legend>Contact Values</legend>
-        <div class="table rows">
-            <p>
-                <label asp-for="Contact.FirstName">First Name</label>
-                <input asp-for="Contact.FirstName" placeholder="First Name">
-                <span asp-validation-for="Contact.FirstName" class="error"></span>
-            </p>
-            <p>
-                <label asp-for="Contact.LastName">Last Name</label>
-                <input asp-for="Contact.LastName" placeholder="Last Name">
-                <span asp-validation-for="Contact.LastName" class="error"></span>
-            </p>
-            <p>
-                <label asp-for="Contact.Phone">Phone</label>
-                <input asp-for="Contact.Phone" placeholder="Phone">
-                <span asp-validation-for="Contact.Phone" class="error"></span>
-            </p>
-            <p>
-                <label asp-for="Contact.Email">Email</label>
-                <input asp-for="Contact.Email" placeholder="Email">
-                <span asp-validation-for="Contact.Email" class="error"></span>
-            </p>
-        </div>
-        <input type="submit" value="Save">
-    </fieldset>
-</form>
-
-<p>
-     <a asp-page="./Index">Back to List</a>
-</p>
 

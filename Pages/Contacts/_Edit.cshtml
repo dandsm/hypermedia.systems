@@ -1,0 +1,59 @@
+@model EditModel
+
+<partial name="_FlashMessages" />
+
+@if (Model.PageErrorMessage is not null)
+{
+    <p role="alert">@Model.PageErrorMessage</p>
+
+    
+    <p>
+        <a asp-page="./Index">Back</a>
+    </p>
+}
+else
+{
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+
+    <form hx-put hx-push-url="true">
+        <input type="hidden" asp-for="Contact.Id" />
+        <input type="hidden" asp-for="Contact.ETag" />
+        <fieldset>
+            <legend>Contact Values</legend>
+            <div class="table rows">
+                <p>
+                    <label asp-for="Contact.FirstName">First Name</label>
+                    <input asp-for="Contact.FirstName" placeholder="First Name">
+                    <span asp-validation-for="Contact.FirstName" class="error"></span>
+                </p>
+                <p>
+                    <label asp-for="Contact.LastName">Last Name</label>
+                    <input asp-for="Contact.LastName" placeholder="Last Name" />
+                    <span asp-validation-for="Contact.LastName" class="error"></span>
+                </p>
+                <p>
+                    <label asp-for="Contact.Phone">Phone</label>
+                    <input asp-for="Contact.Phone" placeholder="Phone">
+                    <span asp-validation-for="Contact.Phone" class="error"></span>
+                </p>
+                <p>
+                    <label asp-for="Contact.Email">Email</label>
+                    <input asp-for="Contact.Email" placeholder="Email">
+                    <span asp-validation-for="Contact.Email" class="error"></span>
+                </p>
+            </div>
+            <input type="submit" value="Save">
+        </fieldset>
+    </form>
+
+    <button type="button"
+            hx-delete
+            hx-replace-url="true"
+            asp-hx-header-If-Match="@($"\"{Model.Contact.ETag}\"")"
+            asp-hx-antiforgery="true"
+            hx-confirm="Are you sure you want to delete this contact?">Delete User</button>
+
+    <p>
+        <a asp-page="./Index">Back</a>
+    </p>
+}

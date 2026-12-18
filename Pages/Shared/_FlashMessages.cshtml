@@ -1,0 +1,7 @@
+@if (TempData["FlashMessages"] is string[] messages)
+{
+    foreach (var message in messages)
+    {
+        <div class="flash" role="status">@message</div>
+    }
+}

@@ -5,9 +5,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Contact App</title>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2/dist/htmx.min.js" integrity="sha384-6NzMyCdh08UZ4b4M17SJJKQLdDijx4z2IqqKLKD0Q/PzCFQLpFuk3konY0WgqbTy" crossorigin="anonymous"></script>
     <script type="importmap"></script>
     <link rel=stylesheet href=https://unpkg.com/missing.css@1.3.0>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    
 </head>
 
 <body>
@@ -19,20 +21,13 @@
             </h1>
         </header>
 
-        @if (TempData["FlashMessages"] is string[] messages)
-        {
-            foreach (var message in messages)
-            {
-                <div class="flash" role="status">@message</div>
-            }
-        }
-
-        @RenderBody()
+        <div id="page-content" hx-boost:inherited="true" hx-target:inherited="#page-content" hx-select="" hx-swap="innerHTML">
+            @RenderBody()
+        </div>
 
     </main>
     
     <script src="~/js/site.js" asp-append-version="true"></script>
-
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

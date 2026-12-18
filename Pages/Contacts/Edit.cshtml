@@ -1,63 +1,6 @@
-@page "/Contacts/{id:guid}/Edit"
+@page "/Contacts/{id:guid}"
 @model EditModel
 @{
     ViewData["Title"] = "Contact Details";
+    await Html.RenderPartialAsync("_Edit.cshtml", Model);
 }
-
-@if (Model.PageErrorMessage is not null)
-{
-    <p role="alert">@Model.PageErrorMessage</p>
-
-    
-    <p>
-        <a asp-page="./Index">Back</a>
-    </p>
-}
-else
-{
-    <div asp-validation-summary="ModelOnly" class="error"></div>
-
-    <form method="post">
-        <input type="hidden" asp-for="Contact.Id" />
-        <input type="hidden" asp-for="Contact.ETag" />
-        <fieldset>
-            <legend>Contact Values</legend>
-            <div class="table rows">
-                <p>
-                    <label asp-for="Contact.FirstName">First Name</label>
-                    <input asp-for="Contact.FirstName" placeholder="First Name">
-                    <span asp-validation-for="Contact.FirstName" class="error"></span>
-                    <p>
-                        <label asp-for="Contact.LastName">Last Name</label>
-                        <input asp-for="Contact.LastName" placeholder="Last Name" />
-                        <span asp-validation-for="Contact.LastName" class="error"></span>
-                    </p>
-                    <p>
-                        <label asp-for="Contact.Phone">Phone</label>
-                        <input asp-for="Contact.Phone" placeholder="Phone">
-                        <span asp-validation-for="Contact.Phone" class="error"></span>
-                    </p>
-                    <p>
-                        <label asp-for="Contact.Email">Email</label>
-                        <input asp-for="Contact.Email" placeholder="Email">
-                        <span asp-validation-for="Contact.Email" class="error"></span>
-                    </p>
-                </div>
-                @if (Model.HasStaleEdit)
-                {
-                    <a asp-page="./Edit" asp-route-id="@Model.Contact.Id">
-                        Reload latest version (discard unsaved edits)
-                    </a>
-                }
-                else
-                {
-                    <input type="submit" value="Save">
-                }
-            </fieldset>
-        </form>
-
-        <p>
-            <a asp-page="./Delete" asp-route-id="@Model.Contact!.Id">Delete</a>
-            <a asp-page="./Index">Back</a>
-        </p>
-    }

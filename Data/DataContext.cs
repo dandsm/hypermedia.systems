@@ -78,12 +78,12 @@ public static class DataContext
                 return new OperationResult<Contact>(ErrorCode.PreconditionFailed);
             }
 
-            if (!Contacts.TryRemove(id, out var removedContact))
+            if (!Contacts.TryRemove(new KeyValuePair<Guid, Contact>(id, currentContact)))
             {
                 return new OperationResult<Contact>(ErrorCode.PreconditionFailed);
             }
 
-            return new OperationResult<Contact>(removedContact);
+            return new OperationResult<Contact>(currentContact);
         }
 
         return new OperationResult<Contact>(ErrorCode.NotFound);

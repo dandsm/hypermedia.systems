@@ -1,11 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using hypermedia.systems.Models;
 using hypermedia.systems.Data;
+using hypermedia.systems.RazorPages;
 
 namespace hypermedia.systems.Pages.Contacts;
 
-public class IndexModel : PageModel
+public class IndexModel : HxPageModel
 {
     [BindProperty(SupportsGet = true)]
     public string? SearchString { get; set; }
@@ -13,7 +13,7 @@ public class IndexModel : PageModel
 
     public IReadOnlyList<Contact> Contacts { get; set; } = [];
 
-    public void OnGet()
+    public IActionResult OnGet()
     {
         var result = string.IsNullOrWhiteSpace(SearchString)
             ? DataContext.GetContacts()
@@ -24,9 +24,11 @@ public class IndexModel : PageModel
             ErrorMessage = "Unable to load contacts. Please try again.";
             Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-            return;
+            return PageOrPartial();
         }
 
         Contacts = result.Result!;
+
+        return PageOrPartial();
     }
 }
