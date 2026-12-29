@@ -4,6 +4,8 @@ namespace hypermedia.systems.Data;
 
 public static class SeedData
 {
+    private const int ContactCount = 200;
+
     public static IReadOnlyList<Contact> CreateContacts() =>
     [
         new()
@@ -26,6 +28,13 @@ public static class SeedData
             LastName = "Chen",
             Phone = "202-555-0103",
             Email = "carol.chen@example.com"
-        }
+        },
+        .. Enumerable.Range(4, ContactCount - 3).Select(number => new Contact
+        {
+            FirstName = "Sample",
+            LastName = $"Contact {number:D3}",
+            Phone = $"{(number <= 100 ? 212 : 213)}-555-{100 + number % 100:D4}",
+            Email = $"sample.contact{number:D3}@example.com"
+        })
     ];
 }

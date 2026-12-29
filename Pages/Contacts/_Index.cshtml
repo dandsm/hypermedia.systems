@@ -2,12 +2,13 @@
 
 <partial name="_FlashMessages" />
 
-<form>
+<form hx-indicator="#search-indicator">
     <fieldset>
         <legend>Contact Search</legend>
         <p>
             <label for="search">Search Term</label>
-            <input type="text" asp-for="SearchString" />
+            <input type="text" asp-for="SearchString" hx-get hx-trigger="search, keyup delay:200ms changed" hx-target="tbody" hx-swap="innerHTML" hx-indicator="#search-indicator" />
+            <img id="search-indicator" class="htmx-indicator" src="~/img/spinning-circles.svg" width="24" height="24" alt="Searching..." />
         </p>
         <p>
             <input type="submit" value="Search" />
@@ -19,7 +20,7 @@
 {
     <p role="alert">@Model.ErrorMessage</p>
 }
-else if (Model.Contacts.Count == 0)
+else if (Model.ContactPage.Items.Count == 0)
 {
     <p>No contacts found.</p>
 }
@@ -36,16 +37,7 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var contact in Model.Contacts)
-            {
-                <tr>
-                    <td>@contact.FirstName</td>
-                    <td>@contact.LastName</td>
-                    <td>@contact.Phone</td>
-                    <td>@contact.Email</td>
-                    <td><a asp-page="./Edit" asp-route-id="@contact.Id">Edit</a></td>
-                </tr>
-            }
+            <partial name="_ContactTableRows.cshtml" model="Model.ContactPage" />
         </tbody>
     </table>
 }

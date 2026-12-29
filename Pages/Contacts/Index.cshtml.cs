@@ -9,15 +9,20 @@ public class IndexModel : HxPageModel
 {
     [BindProperty(SupportsGet = true)]
     public string? SearchString { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int? ContinuationToken { get; set; }
     public string? ErrorMessage { get; private set; }
 
-    public IReadOnlyList<Contact> Contacts { get; set; } = [];
+    public DataPage<Contact> ContactPage { get; private set; } = new();
 
-    public IActionResult OnGet()
+    public async Task<IActionResult> OnGet()
     {
-        var result = string.IsNullOrWhiteSpace(SearchString)
-            ? DataContext.GetContacts()
-            : DataContext.SearchContacts(SearchString);
+        var isSearch = !string.IsNullOrWhiteSpace(SearchString);
+
+        var result = isSearch
+            ? DataContext.SearchPageContacts(SearchString!)
+            : DataContext.GetPageContacts(ContinuationToken);
 
         if (!result.IsSuccess)
         {
@@ -27,7 +32,13 @@ public class IndexModel : HxPageModel
             return PageOrPartial();
         }
 
-        Contacts = result.Result!;
+        ContactPage = result.Result!;
+
+        if ((isSearch || ContinuationToken.HasValue) && IsHxPartial)
+        {
+            await Task.Delay(10000);
+            return Partial("_ContactTableRows", ContactPage);
+        }
 
         return PageOrPartial();
     }

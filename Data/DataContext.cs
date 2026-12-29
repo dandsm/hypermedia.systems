@@ -6,6 +6,7 @@ namespace hypermedia.systems.Data;
 
 public static class DataContext
 {
+    private const int DefaultPageSize = 20;
     private static readonly ConcurrentDictionary<Guid, Contact> Contacts;
 
     static DataContext()
@@ -18,15 +19,39 @@ public static class DataContext
         return new OperationResult<IReadOnlyList<Contact>>([.. Contacts.Values]);
     }
 
-    public static OperationResult<IReadOnlyList<Contact>> SearchContacts(string searchString)
-    {
-        var contacts = Contacts.Values.Where(contact =>
+    // The continuation token is the offset for the next page.
+    public static OperationResult<DataPage<Contact>> GetPageContacts(
+        int? continuationToken = null, int pageSize = DefaultPageSize) =>
+        GetContactPage(Contacts.Values, continuationToken, pageSize);
+
+    public static OperationResult<IReadOnlyList<Contact>> SearchContacts(string searchString) =>
+        new(FindContacts(searchString).ToArray());
+
+    public static OperationResult<DataPage<Contact>> SearchPageContacts(
+        string searchString, int? continuationToken = null, int pageSize = DefaultPageSize) =>
+        GetContactPage(FindContacts(searchString).ToArray(), continuationToken, pageSize);
+
+    private static IEnumerable<Contact> FindContacts(string searchString) =>
+        Contacts.Values.Where(contact =>
             (contact.FirstName?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false)
             || (contact.LastName?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false)
             || contact.Email.Contains(searchString, StringComparison.OrdinalIgnoreCase)
-            || (contact.Phone?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false)
-        );
-        return new OperationResult<IReadOnlyList<Contact>>([.. contacts]);
+            || (contact.Phone?.Contains(searchString, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    private static OperationResult<DataPage<Contact>> GetContactPage(
+        ICollection<Contact> contacts, int? continuationToken, int pageSize)
+    {
+        var offset = continuationToken ?? 0;
+        if (offset < 0 || pageSize <= 0)
+        {
+            return new(ErrorCode.ValidationFailed);
+        }
+
+        var page = contacts.OrderBy(contact => contact.Id).Skip(offset).Take(pageSize).ToArray();
+        var nextOffset = offset + page.Length;
+        int? nextToken = nextOffset < contacts.Count ? nextOffset : null;
+
+        return new(new DataPage<Contact> { Items = page, ContinuationToken = nextToken });
     }
 
     public static OperationResult<Contact> GetContact(Guid id)

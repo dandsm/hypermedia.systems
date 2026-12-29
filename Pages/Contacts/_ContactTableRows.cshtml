@@ -1,0 +1,26 @@
+@using hypermedia.systems.Data
+@using hypermedia.systems.Models
+
+@model DataPage<Contact>
+
+@foreach (var contact in Model.Items)
+{
+    <tr>
+        <td>@contact.FirstName</td>
+        <td>@contact.LastName</td>
+        <td>@contact.Phone</td>
+        <td>@contact.Email</td>
+        <td><a asp-page="./Edit" asp-route-id="@contact.Id">Edit</a></td>
+    </tr>
+}
+@if (Model.ContinuationToken.HasValue)
+{
+    <tr>
+        <td colspan="5" style="text-align: center">
+            <span hx-target="closest tr"
+                hx-trigger="revealed"
+                hx-swap="outerHTML" 
+                hx-get="/Contacts?ContinuationToken=@Model.ContinuationToken">Loading More...</span>
+        </td>
+    </tr>
+}
